@@ -104,14 +104,18 @@ def write_markdown_summary(
 
     # Compute AULC summary
     lines.extend(["", "## 3. Area Under Learning Curve (AULC Summary)", ""])
-    trapz_fn = getattr(np, "trapezoid", getattr(np, "trapz"))
+    def _trapz(y_arr: np.ndarray, x_arr: np.ndarray) -> float:
+        if hasattr(np, "trapezoid"):
+            return float(np.trapezoid(y_arr, x_arr))
+        return float(np.trapz(y_arr, x_arr))
+
     for method in df["method"].unique():
         sub = df[df["method"] == method].sort_values("num_labeled")
         if len(sub) > 1:
             x = sub["num_labeled"].to_numpy(dtype=float)
             span = max(1.0, x[-1] - x[0])
-            aulc_auc = float(trapz_fn(sub["auc_roc"].to_numpy(dtype=float), x) / span)
-            aulc_f1 = float(trapz_fn(sub["macro_f1"].to_numpy(dtype=float), x) / span)
+            aulc_auc = _trapz(sub["auc_roc"].to_numpy(dtype=float), x) / span
+            aulc_f1 = _trapz(sub["macro_f1"].to_numpy(dtype=float), x) / span
         else:
             aulc_auc = float(sub["auc_roc"].iloc[0])
             aulc_f1 = float(sub["macro_f1"].iloc[0])

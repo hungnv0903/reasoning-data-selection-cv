@@ -20,11 +20,11 @@ active_learning:
     - "reasoning"
 
 cv_model:
-  backbone: "convnext_tiny"   # Fallback: "resnet50"
+  backbone: "densenet121"     # Medical imaging standard (supports densenet121 | resnet34 | resnet50 | convnext_tiny)
   pretrained: true
-  batch_size: 32
-  epochs_per_round: 18
-  lr: 0.0003
+  batch_size: 16
+  epochs_per_round: 20
+  lr: 0.0001
   weight_decay: 0.0001
 
 vlm_reasoning:
