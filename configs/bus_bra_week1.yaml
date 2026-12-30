@@ -1,0 +1,42 @@
+experiment_name: "week1_bus_bra_poc"
+seed: 42
+
+dataset:
+  name: "bus_bra"
+  root_dir: "./data/BUSBRA"
+  zenodo_url: "https://zenodo.org/records/8231412/files/BUSBRA.zip?download=1"
+  train_pool_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  image_size: 224
+
+active_learning:
+  initial_seed_size: 150
+  budget_per_round: 50
+  num_rounds: 3          # Rounds: 0 (150) -> 1 (200) -> 2 (250) -> 3 (300)
+  methods:
+    - "random"
+    - "uncertainty"
+    - "reasoning"
+
+cv_model:
+  backbone: "convnext_tiny"   # Fallback: "resnet50"
+  pretrained: true
+  batch_size: 32
+  epochs_per_round: 18
+  lr: 0.0003
+  weight_decay: 0.0001
+
+vlm_reasoning:
+  backend: "qwen_local"       # Options: "qwen_local" | "gemini" | "heuristic_mock"
+  qwen_model_id: "Qwen/Qwen2.5-VL-3B-Instruct"
+  gemini_model_id: "gemini-2.5-flash"
+  coarse_multiplier: 3        # Pre-filter M = 3 * B = 150 candidates per round
+  max_val_errors_for_taxonomy: 16
+  cache_path: "./cache/vlm_bus_bra_cache.jsonl"
+  weights:
+    alpha_cv_uncertainty: 0.25
+    beta_epistemic_value: 0.45
+    gamma_failure_match: 0.30
+  use_kcenter_diversity: true
+  diversity_pool_factor: 1.6  # Take top 1.6 * B by utility score, then run K-Center Greedy to pick B

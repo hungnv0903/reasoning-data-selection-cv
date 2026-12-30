@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments & Secrets
+.venv/
+venv/
+env/
+.env
+
+# Datasets & Heavy Checkpoints
+/data/
+/BUSBRA/
+BUSBRA.zip
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Notebook checkpoints & OS files
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Temporary cache (keep summary results in results/)
+cache/*.tmp
